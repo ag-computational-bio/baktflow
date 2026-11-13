@@ -1,12 +1,14 @@
 #!/usr/bin/env nextflow
 
 process SETUP_SILVA_16S {
-    publishDir path: "${params.databaseDir}", mode: 'move'
+    publishDir path: "${params.databaseDir}/versions", mode: 'move', pattern: "*.txt"
+    publishDir path: "${params.databaseDir}", mode: 'move', pattern: "silva_db"
     tag "SETUP_SILVA-16S"
     conda "${projectDir}/modules/silva-16s/environment.yaml"
 
     output:
         path "silva_db", emit: db
+        path "silva-16s.txt", emit: version
 
     script:
     """
@@ -14,6 +16,7 @@ process SETUP_SILVA_16S {
     gunzip silva.fasta.gz
     mkdir silva_db
     makeblastdb -in silva.fasta -dbtype nucl -out silva_db/silva_db
+    date '+%Y-%m-%d %H:%M:%S' > silva-16s.txt
     echo 'Finished mamba environment setup.'
     """
 }
