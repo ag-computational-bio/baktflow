@@ -8,7 +8,7 @@ process SETUP_PLATON {
 
     output:
     path "platon_db", emit: db
-    path "platon_db.txt", emit: version
+    path "platon.txt", emit: version
 
     script:
     """
@@ -16,7 +16,7 @@ process SETUP_PLATON {
     tar -xzf platon_db.tar.gz
     rm platon_db.tar.gz
     mv db platon_db
-    date '+%Y-%m-%d %H:%M:%S' > platon_db.txt
+    date '+%Y-%m-%d %H:%M:%S' > platon.txt
     echo 'Finished mamba environment setup.'
     """
 }
