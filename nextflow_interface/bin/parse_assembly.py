@@ -28,6 +28,9 @@ def assembly_stats(fasta_file: str | Path) -> tuple[int, list[dict[str, str | in
             seq: str = str(rec.seq)
             length: int = len(seq)
 
+            if length == 0:
+                continue
+
             n: int = seq.count("N")
             c: int = seq.count("C")
             g: int = seq.count("G")

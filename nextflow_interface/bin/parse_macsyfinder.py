@@ -7,11 +7,11 @@ from datetime import datetime
 from pathlib import Path
 
 import polars as pl
-from versions import get_module_tool_versions
+from versions import get_module_tool_versions, get_db_download_date
 from xopen import xopen
 
 
-def parse_macsyfinder(result_dir: str | Path, sample_name: str, model_name: str):
+def parse_macsyfinder(result_dir: str | Path, sample_name: str, model_name: str, database_dir: str | Path):
     date: str = str(datetime.fromtimestamp(os.path.getctime(Path(result_dir)))).split()[0]
 
     columns = [
@@ -51,7 +51,7 @@ def parse_macsyfinder(result_dir: str | Path, sample_name: str, model_name: str)
 
     json_parse = {
         "meta_data": {"version": get_module_tool_versions("macsyfinder"), "module": model_name, "date": date,
-                      "sample": sample_name},
+                      "database_download_date": get_db_download_date(database_dir, "macsyfinder"), "sample": sample_name},
         "data": data,
     }
     with xopen(f"report-{sample_name}.{model_name}.json.gz", "wt", compresslevel=9) as f:
@@ -62,4 +62,5 @@ if __name__ == "__main__":
     result_dir = Path(sys.argv[1])
     sample_name = sys.argv[2]
     model_name = sys.argv[3]
-    parse_macsyfinder(result_dir, sample_name, model_name)
+    database_dir = sys.argv[4]
+    parse_macsyfinder(result_dir, sample_name, model_name, database_dir)

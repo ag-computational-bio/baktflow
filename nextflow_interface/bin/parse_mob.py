@@ -7,11 +7,11 @@ from datetime import datetime
 from pathlib import Path
 
 import polars as pl
-from versions import get_module_tool_versions
+from versions import get_module_tool_versions, get_db_download_date
 from xopen import xopen
 
 
-def parse_mob(result_dir: str | Path, sample_name: str):
+def parse_mob(result_dir: str | Path, sample_name: str, database_dir: str | Path):
     date: str = str(datetime.fromtimestamp(os.path.getctime(Path(result_dir)))).split()[0]
 
     columns = [
@@ -52,7 +52,7 @@ def parse_mob(result_dir: str | Path, sample_name: str):
 
     json_parse = {
         "meta_data": {"version": get_module_tool_versions("mob_suite"), "module": "mob_suite", "date": date,
-                      "sample": sample_name},
+                      "database_download_date": get_db_download_date(database_dir, "mob_suite"), "sample": sample_name},
         "data": data,
     }
 
@@ -63,4 +63,5 @@ def parse_mob(result_dir: str | Path, sample_name: str):
 if __name__ == "__main__":
     result_dir = Path(sys.argv[1])
     sample_name = sys.argv[2]
-    parse_mob(result_dir, sample_name)
+    database_dir = sys.argv[3]
+    parse_mob(result_dir, sample_name, database_dir)

@@ -29,3 +29,13 @@ def split_dependency_description(description: str) -> tuple[str, str]:
             desc = description.split(handler)
             return desc[0], desc[1]
     return description, ""
+
+
+def get_db_download_date(database_dir: str | Path, module: str) -> str:
+    database_download_file = Path(Path(database_dir) / "versions" / f"{module}.txt")
+    try:
+        db_download_date: str = database_download_file.read_text(encoding="utf-8").strip()
+    except FileNotFoundError as e:
+        raise e
+
+    return db_download_date

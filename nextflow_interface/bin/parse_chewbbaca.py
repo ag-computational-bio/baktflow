@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 import polars as pl
-from versions import get_module_tool_versions
+from versions import get_module_tool_versions, get_db_download_date
 from xopen import xopen
 
 
@@ -27,6 +27,7 @@ def parse_chewbbaca(
         alleles_results: Path,
         paralogous: Path,
         sample_name: Path,
+        database_dir: str | Path
 ):
     date: str = str(datetime.fromtimestamp(os.path.getctime(Path(cds_coordinates)))).split()[0]
 
@@ -47,7 +48,7 @@ def parse_chewbbaca(
     )
     json_parse = {
         "meta_data": {"version": get_module_tool_versions("chewbbaca"), "module": "chewbbaca", "date": date,
-                      "sample": str(sample_name)},
+                      "database_download_date": get_db_download_date(database_dir, "chewbbaca"), "sample": str(sample_name)},
         "data": data,
     }
     with xopen(f"report-{sample_name}.json.gz", "wt", compresslevel=9) as f:
@@ -61,4 +62,5 @@ if __name__ == "__main__":
     alleles_results = Path(sys.argv[4])
     paralogous = Path(sys.argv[5])
     sample_name = Path(sys.argv[6])
-    parse_chewbbaca(cds_coordinates, loci_summary_stats, contigs_results, alleles_results, paralogous, sample_name)
+    database_dir = sys.argv[7]
+    parse_chewbbaca(cds_coordinates, loci_summary_stats, contigs_results, alleles_results, paralogous, sample_name, database_dir)
