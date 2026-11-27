@@ -1,7 +1,7 @@
 #!/usr/bin/env nextflow
 
 process SETUP_VFDB {
-    publishDir path: "${params.databaseDir}", mode: 'move'
+    publishDir path: "${params.databaseDir}/vfdb", mode: 'move'
     tag "SETUP_VFDB"
     conda "${projectDir}/modules/vfdb/environment.yaml"
 
