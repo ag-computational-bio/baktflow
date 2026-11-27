@@ -3,6 +3,6 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - bakta=1.12.1
-  - diamond=2.2.0
+  - bakta=1.12.2
+  - diamond=2.2.9
   - pigz

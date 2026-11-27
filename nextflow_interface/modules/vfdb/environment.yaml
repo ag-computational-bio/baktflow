@@ -3,4 +3,5 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - diamond==2.2.6
+  - diamond==2.2.9
+

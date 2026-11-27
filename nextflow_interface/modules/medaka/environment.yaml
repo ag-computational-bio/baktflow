@@ -3,5 +3,5 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - medaka==2.2.2
-  - seqkit==2.13.0
+  - medaka==2.3.0
+  - seqkit==2.14.0
