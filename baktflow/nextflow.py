@@ -11,15 +11,16 @@ logger = logging.getLogger(__name__)
 
 def get_nextflow_executable() -> str:
     nextflow_path: str | None = shutil.which("nextflow")
-    if not bool(nextflow_path):
-        raise Exception(
+    if nextflow_path:
+        return nextflow_path
+    else:
+        raise OSError(
             'Could not find nextflow executable. Please provide the path to the executable with: "--nextflow_path"'
         )
-    return nextflow_path
 
 
 def baktflow_setup(
-    setup_script: Path, setup_dir: Path, conda_dir: Path, database_dir: Path, bakta_db_type: str = "light"
+    setup_script: Path, setup_dir: Path, conda_dir: Path, database_dir: Path, bakta_db_type: str = "full"
 ) -> None:
     """Run Nextflow setup script."""
     nextflow_path: str = get_nextflow_executable()
