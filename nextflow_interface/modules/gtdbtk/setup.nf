@@ -10,7 +10,7 @@ process SETUP_GTDBTK{
 
         script:
         """
-        download-db.sh ./gtdbtk_db
+        download-db.sh -d ./gtdbtk_db
         echo 'Finished mamba environment setup.'
         """
 }
