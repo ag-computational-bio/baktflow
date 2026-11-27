@@ -10,7 +10,7 @@ process SETUP_SILVA_16S {
 
     script:
     """
-    wget -O silva.fasta.gz 'https://www.arb-silva.de/fileadmin/silva_databases/current/Exports/SILVA_138.2_SSURef_NR99_tax_silva.fasta.gz'
+    wget -O silva.fasta.gz 'https://www.arb-silva.de/fileadmin/silva_databases/release_138_2/Exports/SILVA_138.2_SSURef_NR99_tax_silva.fasta.gz'
     gunzip silva.fasta.gz
     mkdir silva_db
     makeblastdb -in silva.fasta -dbtype nucl -out silva_db/silva_db
