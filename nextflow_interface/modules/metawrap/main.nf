@@ -12,7 +12,7 @@ process METAWRAP {
         tuple val(meta), path(metabinner), path(semibin), path(metacat)
 
     output:
-        tuple val(meta), path("bin.*.fna"), emit: bins
+        tuple val(meta), path("bin.*.fasta"), emit: bins
         path("*.png"), emit: figures
 
     script:
@@ -22,7 +22,7 @@ process METAWRAP {
     mv refinded_bins/metawrap_*_bins/*.fa ./
     mv refinded_bins/figures/*.png ./
     rm -r refinded_bins
-    find . -name "*.fa" -exec sh -c 'mv "\$1" "\${1%.fa}.fna"' _ {} \\;
+    find . -name "*.fa" -exec sh -c 'mv "\$1" "\${1%.fa}.fasta"' _ {} \\;
     """
 
     stub:
