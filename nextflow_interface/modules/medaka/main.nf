@@ -8,7 +8,7 @@ process MEDAKA {
     cpus { workflow.stubRun ? 1 : (params.threads >= 8 ? 8 : params.threads) }
 
     input:
-        tuple val(meta), path(long_reads), path(scaffolds)
+        tuple val(meta), path(long_reads), path(assembly)
 
     output:
         tuple val(meta), path("${meta.sample_id}_polished_assembly.fasta"), emit: fasta
@@ -17,8 +17,8 @@ process MEDAKA {
 
     script:
     """
-    medaka_consensus -i ${long_reads} -d ${scaffolds} -o ./out -t ${task.cpus} --bacteria -q || \
-    medaka_consensus -i ${long_reads} -d ${scaffolds} -o ./out -t ${task.cpus} -m r1041_e82_400bps_bacterial_methylation -q
+    medaka_consensus -i ${long_reads} -d ${assembly} -o ./out -t ${task.cpus} --bacteria -q || \
+    medaka_consensus -i ${long_reads} -d ${assembly} -o ./out -t ${task.cpus} -m r1041_e82_400bps_bacterial_methylation -q
 
     mv out/consensus.fastq ${meta.sample_id}_polished_assembly.fastq
     seqkit fq2fa ${meta.sample_id}_polished_assembly.fastq -o ${meta.sample_id}_polished_assembly.fasta
