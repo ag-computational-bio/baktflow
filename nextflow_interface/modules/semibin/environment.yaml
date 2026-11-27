@@ -1,0 +1,8 @@
+name: semibin
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - semibin==2.6.1
+  - pytorch-cpu>=2.14.1
+  - mmseqs2>=20.ae60e
