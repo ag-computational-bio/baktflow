@@ -7,7 +7,7 @@ import subprocess as sp
 from pathlib import Path
 
 import yaml
-from packaging.version import Version
+from packaging.version import Version, InvalidVersion
 
 
 def parse_arguments():
@@ -57,17 +57,25 @@ def main():
             cmd: list[str] = [args.conda, "search", "--json", f"{dep}>{version}"]
             conda_search = sp.run(cmd, encoding="utf-8", stdout=sp.PIPE)
             conda_search_out = json.loads(conda_search.stdout)
-            if conda_search_out["result"]["status"] == "OK":
-                if len(conda_search_out["result"]["pkgs"]) > 0:
-                    if Version(conda_search_out["result"]["pkgs"][0]["version"]) > Version(version):
-                        print(
-                            f"Env: {environment}, package: {dep}\n\tCurrent:\t{version}\n\tNew:\t{conda_search_out['result']['pkgs'][0]['version']}"
-                        )
-                    # for x in conda_search_out["result"]["pkgs"]:
-                    #     print(x["version"])
-                    #     exit()
+            if "result" in conda_search_out:
+                if conda_search_out["result"]["status"] == "OK":
+                    if len(conda_search_out["result"]["pkgs"]) > 0:
+                        try:
+                            if Version(conda_search_out["result"]["pkgs"][0]["version"]) > Version(version):
+                                print(
+                                    f"Env: {environment}, package: {dep}\n\tCurrent:\t{version}\n\tNew:\t{conda_search_out['result']['pkgs'][0]['version']}"
+                                )
+                            # for x in conda_search_out["result"]["pkgs"]:
+                            #     print(x["version"])
+                            #     exit()
+                        except InvalidVersion:
+                                print(
+                                    f"INVALID VERSION: Env: {environment}, package: {dep}\n\tCurrent:\t{version}\n\tNew:\t{conda_search_out['result']['pkgs'][0]['version']}"
+                                )
+                else:
+                    raise Exception(f"Did not recive a valid conda serach output:\n{conda_search_out}")
             else:
-                raise Exception(f"Did not recive a valid conda serach output:\n{conda_search_out}")
+                print(f"Could not find results for: {dep}\t{version}")
             # print(conda_search_out)
 
 
