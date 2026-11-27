@@ -11,6 +11,9 @@ process SETUP_BAKTA {
     script:
     """
     bakta_db download --type ${params.baktaDbType} --output bakta
+    if [[ ${params.baktaDbType} == "full" ]]; then
+        mv bakta/db bakta/db-full
+    fi
     echo 'Finished Bakta environment setup.'
     """
 }
