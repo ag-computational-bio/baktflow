@@ -9,7 +9,7 @@ process SETUP_CHECKM2 {
 
     output:
      path "checkm2db", emit: db
-     path "checkm2", emit: version
+     path "checkm2.txt", emit: version
 
     script:
     """
