@@ -120,7 +120,7 @@ process GENOMESTATS {
         COVERAGE=1
         """
     else
-        error "Invalid alignment mode: ${meta.sample_type}"
+        error "Invalid sample type: ${meta.sample_type}"
 
     stub:
     """
