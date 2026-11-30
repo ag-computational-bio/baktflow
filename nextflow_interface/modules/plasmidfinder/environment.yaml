@@ -3,4 +3,4 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - plasmidfinder=3.0.3
+  - plasmidfinder=2.1.6
