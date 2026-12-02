@@ -30,6 +30,7 @@ def parse_armfinder(result_dir: str | Path, sample_name: str, database_dir: str 
         "subclass",
         "method",
         "target_length",
+        "reference_sequence_length",
         "coverage_of_reference",
         "identity_to_reference",
         "alignment_length",
