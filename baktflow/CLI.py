@@ -172,7 +172,7 @@ def batch_subcommand(args):
     samples_id = df.get_column("column_1").to_list()
 
     futures = []
-    with cf.ThreadPoolExecutor() as tpe:
+    with cf.ProcessPoolExecutor() as tpe:
         for sample in samples_id:
             futures.append(tpe.submit(br.aio_create_aggregated_json, output, sample, database_dir))
 
