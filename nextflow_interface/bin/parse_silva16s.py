@@ -37,5 +37,5 @@ def parse_silva16s(result_dir: Path, sample_name: str, database_dir: str | Path)
 if __name__ == "__main__":
     result_dir = Path(sys.argv[1])
     sample_name = sys.argv[2]
-    database_dir =nsys.argv[3]
+    database_dir = sys.argv[3]
     parse_silva16s(result_dir, sample_name, database_dir)
