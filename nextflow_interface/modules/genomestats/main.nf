@@ -24,11 +24,11 @@ process GENOMESTATS {
         echo -e "${r1}\n${r2}" > kmc_input.txt
         if [[ \$(zgrep -c '+' ${se}) -gt 0 ]]; then
             echo ${se} >> kmc_input.txt
-            seqfu stats --noheader --threads $task.cpus --precision 0 ${r1} ${r2} ${se} > length_stats.log
+            seqkit stats -T -j $task.cpus ${r1} ${r2} ${se} > length_stats.log
         else
-            seqfu stats --noheader --threads $task.cpus --precision 0 ${r1} ${r2} > length_stats.log
+            seqkit stats -T -j $task.cpus ${r1} ${r2} > length_stats.log
         fi
-        NUMBASES=\$(awk '{ sum += \$3 } END { print sum }' length_stats.log)
+        NUMBASES=\$(awk 'NR > 1 { sum += \$5 } END { print sum + 0 }' length_stats.log)
 
         mkdir tmp_kmc
         KMERSIZE=21
@@ -51,9 +51,9 @@ process GENOMESTATS {
         """
     else if( meta.sample_type == 'long' )
         """
-        seqfu stats --noheader --threads $task.cpus --precision 0 ${long_reads} > length_stats.log
-        NUMREADS=\$(cut -f 2 length_stats.log)
-        NUMBASES=\$(cut -f 3 length_stats.log)
+        seqkit stats -T -j $task.cpus ${long_reads} > length_stats.log
+        NUMREADS=\$(awk 'NR==2 {print \$4}' length_stats.log)
+        NUMBASES=\$(awk 'NR==2 {print \$5}' length_stats.log)
 
         # min number of reads for lrge is 5000
         if [[ \$NUMREADS -gt 5000 ]]; then
@@ -81,17 +81,17 @@ process GENOMESTATS {
         """
     else if( meta.sample_type == 'hybrid' )
         """
-        seqfu stats --noheader --threads $task.cpus --precision 0 ${long_reads} > long_length_stats.log
-        LONGNUMREADS=\$(cut -f 2 long_length_stats.log)
-        LONGNUMBASES=\$(cut -f 3 long_length_stats.log)
+        seqkit stats -T -j $task.cpus ${long_reads} > long_length_stats.log
+        LONGNUMREADS=\$(awk 'NR==2 {print \$4}' long_length_stats.log)
+        LONGNUMBASES=\$(awk 'NR==2 {print \$5}' long_length_stats.log)
 
         if [[ \$(zgrep -c '+' ${se}) -gt 0 ]]; then
             echo ${se} > kmc_input.txt
-            seqfu stats --noheader --threads $task.cpus --precision 0 ${r1} ${r2} ${se} > short_length_stats.log
+            seqkit stats -T -j $task.cpus ${r1} ${r2} ${se} > short_length_stats.log
         else
-            seqfu stats --noheader --threads $task.cpus --precision 0 ${r1} ${r2} > short_length_stats.log
+            seqkit stats -T -j $task.cpus ${r1} ${r2} > short_length_stats.log
         fi
-        SHORTNUMBASES=\$(awk '{ sum += \$3 } END { print sum }' short_length_stats.log)
+        SHORTNUMBASES=\$(awk 'NR > 1 { sum += \$5 } END { print sum + 0 }' short_length_stats.log)
 
         # min number of reads for lrge is 5000
         if [[ \$LONGNUMREADS -gt 5000 ]]; then

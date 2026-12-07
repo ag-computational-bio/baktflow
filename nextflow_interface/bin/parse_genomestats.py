@@ -16,7 +16,7 @@ def parse_genomestats(
 ):
     date: str = str(datetime.fromtimestamp(os.path.getctime(Path(result_dir)))).split()[0]
 
-    columns = ["file", "n_reads", "bp", "avg_length", "n50", "n75", "n90", "aun", "min", "max"]
+    columns = ["file", "format", "type", "num_seqs", "sum_len", "min_len", "avg_len", "max_len"]
 
     if sample_type in ("long", "short"):
         try:
