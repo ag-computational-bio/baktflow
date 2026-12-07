@@ -27,7 +27,7 @@ def check_output(output_dir: str | Path) -> list[Path]:
 
         if not paths_json_files:
             # warnings.warn(f"No json result found in: {result_path}")
-            logger.warning(f"No json files in {result_path}")
+            # logger.warning(f"No json files in {result_path}")
             pass
         else:
             all_json_files.extend(paths_json_files)
