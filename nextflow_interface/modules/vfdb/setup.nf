@@ -2,7 +2,7 @@
 
 process SETUP_VFDB {
     publishDir path: "${params.databaseDir}/versions", mode: 'move', pattern: "*.txt"
-    publishDir path: "${params.databaseDir}", mode: 'move', pattern: "vfdb.dmnd"
+    publishDir path: "${params.databaseDir}/vfdb", mode: 'move', pattern: "vfdb.dmnd"
     tag "SETUP_VFDB"
     conda "${projectDir}/modules/vfdb/environment.yaml"
 
