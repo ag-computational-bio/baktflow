@@ -121,7 +121,7 @@ def single_subcommand(args):
     logger.info("Nextflow workflow executed successfully.")
 
     jsons = br.check_output(output_dir=f"{output}/{args.id}")
-    br.create_aggregated_json(path_json_files=jsons, output_dir=f"{output}/{args.id}", sample_id=args.id)
+    br.create_aggregated_json(path_json_files=jsons, output_dir=f"{output}/{args.id}", sample_id=args.id, database_dir=database_dir)
 
     logger.info("Report generation completed successfully.")
 
@@ -172,9 +172,9 @@ def batch_subcommand(args):
     samples_id = df.get_column("column_1").to_list()
 
     futures = []
-    with cf.ThreadPoolExecutor() as tpe:
+    with cf.ProcessPoolExecutor() as tpe:
         for sample in samples_id:
-            futures.append(tpe.submit(br.aio_create_aggregated_json, output, sample))
+            futures.append(tpe.submit(br.aio_create_aggregated_json, output, sample, database_dir))
 
     logger.info("Report generation completed successfully.")
 

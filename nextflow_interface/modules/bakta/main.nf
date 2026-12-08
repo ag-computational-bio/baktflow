@@ -27,10 +27,9 @@ process BAKTA {
 
     script:
     if ( "${params.baktaDbType}" == "full" ) {
-        baktaDb = "${params.databaseDir}/bakta/db"
+        baktaDb = "${params.databaseDir}/bakta/db-full"
     } else if ( "${params.baktaDbType}" == "light" ) {
-        // TODO fix always light bug
-        baktaDb = "${params.databaseDir}/bakta/db"
+        baktaDb = "${params.databaseDir}/bakta/db-light"
     } else {
         error "Invalid Bakta db type: ${params.baktaDbType}"
     }

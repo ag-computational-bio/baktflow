@@ -11,8 +11,8 @@ process KLEBORATE {
         tuple val(meta), path(assembly)
 
     output:
-        tuple val(meta), path("*_output.txt"), emit: txt
-        tuple val(meta), val('kleborate'), path("*_output.txt"), emit: report
+        tuple val(meta), path("*_output.txt"), emit: txt, optional: true
+        tuple val(meta), val('kleborate'), path("*_output.txt"), emit: report, optional: true
 
     script:
     """
