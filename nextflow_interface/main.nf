@@ -94,8 +94,38 @@ workflow {
     combined_assemblies = ch_short_assemblies.mix(ch_long_assemblies, ch_hybrid_assemblies, ch_assemblies)
     combined_gfa = ch_short_gfa.mix(ch_long_gfa, ch_hybrid_gfa)
 
+    // Get taxonomy with GTDB-tk
+    GTDBTK(combined_assemblies)
+    ch_taxonomy = GTDBTK.out.tax.map { meta, tax ->
+        def tax_list = ['', '', '', '', '', '', '']
+        def raw_tax_list = tax.text.split(";")
+        raw_tax_list.eachWithIndex{ it, i ->
+            tax_list[i] = it.contains("_") ? it.split("_")[2] : it
+        }
+
+        def species = ''
+        if (raw_tax_list.size() == 7) {
+            species = tax_list.last()
+        }
+
+        def new_meta = [
+            sample_id: meta.sample_id,
+            sample_type: meta.sample_type,
+            species: species,
+            taxonomy: tax_list
+        ]
+
+        return tuple(meta.sample_id, new_meta)
+    }
+    cf_assemblies_with_taxonomy = combined_assemblies.map {
+        meta, assembly -> tuple(meta.sample_id, meta, assembly)
+    }.join(ch_taxonomy).map {
+        _sample_id, _meta, assembly, new_meta ->
+        tuple(new_meta, assembly)
+    }
+
     // Call BAKTA with the combined output channel
-    bakta_annotation = BAKTA(combined_assemblies)
+    bakta_annotation = BAKTA(cf_assemblies_with_taxonomy)
 
     // Call MLST with the combined output channel
     MLST(combined_assemblies)
@@ -147,40 +177,13 @@ workflow {
     // Call PLING
     // PLING(mob_results.plasmids)
 
-    //Call pMLST
+    // Call pMLST
     PMLST(combined_assemblies)
 
+    // PlasmidFinder
     PLASMIDFINDER(combined_assemblies)
 
-    GTDBTK(combined_assemblies)
-    ch_taxonomy = GTDBTK.out.tax.map { meta, tax ->
-        def tax_list = ['', '', '', '', '', '', '']
-        def raw_tax_list = tax.text.split(";")
-        raw_tax_list.eachWithIndex{ it, i ->
-            tax_list[i] = it.contains("_") ? it.split("_")[2] : it
-        }
-
-        def species = ''
-        if (raw_tax_list.size() == 7) {
-            species = tax_list.last()
-        }
-
-        def new_meta = [
-            sample_id: meta.sample_id,
-            sample_type: meta.sample_type,
-            species: species,
-            taxonomy: tax_list
-        ]
-
-        return tuple(meta.sample_id, new_meta)
-    }
-    cf_assemblies_with_taxonomy = combined_assemblies.map {
-        meta, assembly -> tuple(meta.sample_id, meta, assembly)
-    }.join(ch_taxonomy).map {
-        _sample_id, _meta, assembly, new_meta ->
-        tuple(new_meta, assembly)
-    }
-
+    // Typing with Ectyper, Kleborate, Chewbacca wiht masking
     TYPING_SUBWORKFLOW(cf_assemblies_with_taxonomy, ch_short_processed.reads_trimmed, ch_long_processed.assembly_fastq,
         ch_hybrid_processed.reads_trimmed, ch_assemblies
     )

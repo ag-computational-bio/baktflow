@@ -33,9 +33,10 @@ process BAKTA {
     } else {
         error "Invalid Bakta db type: ${params.baktaDbType}"
     }
-
+    genus = meta.taxonomy[5].strip().length() > 1 ? "--genus " + meta.taxonomy[5].strip() as String : ""
+    species = meta.species.strip().length() > 1 ? "--species " + meta.species.strip().split()[1] as String : ""
     """
-    bakta --db "${baktaDb}" --prefix ${meta.sample_id} --force --output ./ --threads $task.cpus ${assembly}
+    bakta --db "${baktaDb}" --prefix ${meta.sample_id} --force --output ./ ${genus} ${species} --threads $task.cpus ${assembly}
     pigz -9 -p ${task.cpus} ${meta.sample_id}.embl
     pigz -9 -p ${task.cpus} ${meta.sample_id}.json
     """
