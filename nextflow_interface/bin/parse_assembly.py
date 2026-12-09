@@ -18,28 +18,28 @@ def assembly_stats(fasta_file: str | Path) -> tuple[int, list[dict[str, str | in
     lengths: list[int] = []
 
     count_n: int = 0
-    count_c: int = 0
-    count_g: int = 0
+    count_gc: int = 0
     total_length: int = 0
+    total_unambiguous_length: int = 0
     number_sequences: int = 0
 
     with xopen(fasta_file, "rt") as handle:
         for rec in SeqIO.parse(handle, fmt):
-            seq: str = str(rec.seq)
+            seq: str = str(rec.seq.upper())
             length: int = len(seq)
 
             if length == 0:
                 continue
 
             n: int = seq.count("N")
-            c: int = seq.count("C")
-            g: int = seq.count("G")
+            gc: int = sum(seq.count(x) for x in "GCS")
+            unambiguous_length: int = gc + sum(seq.count(x) for x in "ATW")
 
             stats_single_sequences.append(
                 {
                     "id": rec.id,
                     "n": n,
-                    "gc_content": round((g + c) / length * 100, 2),
+                    "gc_content": round(gc / unambiguous_length * 100, 2) if unambiguous_length > 0 else 0,
                     "length": length,
                     "seq": seq,
                 }
@@ -49,11 +49,11 @@ def assembly_stats(fasta_file: str | Path) -> tuple[int, list[dict[str, str | in
 
             number_sequences += 1
             count_n += n
-            count_c += c
-            count_g += g
+            count_gc += gc
             total_length += length
+            total_unambiguous_length += unambiguous_length
 
-    gc_content: float = round((count_g + count_c) / total_length * 100, 2)
+    gc_content: float = round(count_gc / total_unambiguous_length * 100, 2) if total_unambiguous_length > 0 else 0
 
     return (
         number_sequences,
@@ -130,8 +130,12 @@ def parse_assembly(result_dir: Path, sample_name: str, module_name: str):
     }
 
     json_parse = {
-        "meta_data": {"version": get_module_tool_versions(module_name), "module": module_name, "date": date,
-                      "sample": sample_name},
+        "meta_data": {
+            "version": get_module_tool_versions(module_name),
+            "module": module_name,
+            "date": date,
+            "sample": sample_name,
+        },
         "data": data,
     }
 
