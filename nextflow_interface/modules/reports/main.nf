@@ -4,6 +4,7 @@ process REPORTS {
     tag "$meta.sample_id" + "#" + "$tool"
     publishDir "${params.output}/${meta.sample_id}/${tool}", mode: 'copy'
     conda "${projectDir}/modules/reports/environment.yaml"
+    memory { workflow.stubRun ? 64.MB : 4.GB * task.attempt }
     // queue "${params.long_queue}"
     executor 'local'
 
